@@ -1,0 +1,26 @@
+{
+  "name": "gavel",
+  "version": "1.0.0",
+  "private": true,
+  "description": "British reverse auctions for freight RFQs",
+  "packageManager": "pnpm@10.33.2",
+  "engines": {
+    "node": ">=22"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": ["@tailwindcss/oxide", "esbuild"]
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @gavel/api --filter @gavel/web dev",
+    "dev:api": "pnpm --filter @gavel/api dev",
+    "dev:web": "pnpm --filter @gavel/web dev",
+    "build": "pnpm --filter @gavel/api build && pnpm --filter @gavel/web build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm --filter @gavel/api test",
+    "db:up": "docker compose up -d db",
+    "db:down": "docker compose down",
+    "db:migrate": "pnpm --filter @gavel/api db:migrate",
+    "db:seed": "pnpm --filter @gavel/api db:seed",
+    "db:seed:reset": "pnpm --filter @gavel/api db:seed:reset"
+  }
+}
