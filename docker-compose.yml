@@ -1,0 +1,51 @@
+name: gavel
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: gavel
+      POSTGRES_PASSWORD: gavel
+      POSTGRES_DB: gavel
+    ports:
+      - "5433:5432"
+    volumes:
+      - gavel-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gavel -d gavel"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgres://gavel:gavel@db:5432/gavel
+      CORS_ORIGIN: http://localhost:8080
+      AUTO_MIGRATE: "true"
+      AUTO_SEED: "true"
+      LOG_LEVEL: info
+    ports:
+      - "4000:4000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - api
+
+volumes:
+  gavel-db:
